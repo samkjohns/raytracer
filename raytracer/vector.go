@@ -1,6 +1,9 @@
 package raytracer
 
-import "math"
+import (
+	"fmt"
+	"math"
+)
 
 type Vector struct {
 	X float64
@@ -8,11 +11,11 @@ type Vector struct {
 	Z float64
 }
 
-func (vector *Vector) Equals(other *Vector) bool {
+func (vector Vector) Equals(other *Vector) bool {
 	return vector.X == other.X && vector.Y == other.Y && vector.Z == other.Z
 }
 
-func (vector *Vector) Minus(other *Vector) *Vector {
+func (vector Vector) Minus(other *Vector) *Vector {
 	return &Vector{
 		X: vector.X - other.X,
 		Y: vector.Y - other.Y,
@@ -20,7 +23,7 @@ func (vector *Vector) Minus(other *Vector) *Vector {
 	}
 }
 
-func (vector *Vector) Plus(other *Vector) *Vector {
+func (vector Vector) Plus(other *Vector) *Vector {
 	return &Vector{
 		X: vector.X + other.X,
 		Y: vector.Y + other.Y,
@@ -28,7 +31,7 @@ func (vector *Vector) Plus(other *Vector) *Vector {
 	}
 }
 
-func (vector *Vector) Multiply(m float64) *Vector {
+func (vector Vector) Multiply(m float64) *Vector {
 	return &Vector{
 		X: vector.X * m,
 		Y: vector.Y * m,
@@ -36,33 +39,33 @@ func (vector *Vector) Multiply(m float64) *Vector {
 	}
 }
 
-func (vector *Vector) Cross(other *Vector) *Vector {
+func (a Vector) Cross(b *Vector) *Vector {
+	a1, a2, a3 := a.X, a.Y, a.Z
+	b1, b2, b3 := b.X, b.Y, b.Z
 	return &Vector{
-		X: (vector.Y * other.Z) - (vector.Z * other.Y),
-		//Y: -1 * ((vector.X * other.Z) - (vector.Z * other.X)),
-		Y: (vector.Z * other.X) - (vector.X * other.Z),
-		Z: (vector.X * other.Y) - (other.Y * vector.X),
+		X: (a2 * b3) - (a3 * b2),
+		Y: (a3 * b1) - (a1 * b3),
+		Z: (a1 * b2) - (a2 * b1),
 	}
 }
 
-func (vector *Vector) Magnitude() float64 {
+func (vector Vector) Magnitude() float64 {
 	xComponent := math.Pow(vector.X, 2)
 	yComponent := math.Pow(vector.Y, 2)
 	zComponent := math.Pow(vector.Z, 2)
 	return math.Sqrt(xComponent + yComponent + zComponent)
 }
 
-func (vector *Vector) Normal() *Vector {
-	mag := vector.Magnitude()
-	return &Vector{
-		X: vector.X / mag,
-		Y: vector.Y / mag,
-		Z: vector.Z / mag,
-	}
+func (vector Vector) Normal() *Vector {
+	return vector.Multiply(1.0 / vector.Magnitude())
 }
 
-func (vector *Vector) Dot(other *Vector) float64 {
+func (vector Vector) Dot(other *Vector) float64 {
 	return (vector.X * other.X) +
 		(vector.Y * other.Y) +
 		(vector.Z * other.Z)
+}
+
+func (vector Vector) String() string {
+	return fmt.Sprintf("(%f, %f, %f)", vector.X, vector.Y, vector.Z)
 }

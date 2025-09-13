@@ -1,14 +1,17 @@
 package raytracer
 
-import "math"
+import (
+	"fmt"
+	"math"
+)
 
 type Shape interface {
-	AmbientK() *Vector
-	SetAmbient(*Vector)
-	DiffuseK() *Vector
-	SetDiffuseK(*Vector)
-	SpecularK() *Vector
-	SetSpecularK(*Vector)
+	AmbientK() Vector
+	SetAmbient(Vector)
+	DiffuseK() Vector
+	SetDiffuseK(Vector)
+	SpecularK() Vector
+	SetSpecularK(Vector)
 	Intersect(*Ray) *Vector
 	GetNormal(*Vector) *Ray
 }
@@ -17,36 +20,49 @@ type Sphere struct {
 	Center  *Vector
 	Radius  float64
 	indices []int
-	kA      *Vector
-	kD      *Vector
-	kS      *Vector
+	kA      Vector
+	kD      Vector
+	kS      Vector
 }
 
-func (s Sphere) AmbientK() *Vector {
+func MakeSphere(center *Vector, radius float64) *Sphere {
+	return &Sphere{
+		Center:  center,
+		Radius:  radius,
+		indices: []int{},
+		kA:      Vector{1, 1, 1},
+		kD:      Vector{1, 1, 1},
+		kS:      Vector{1, 1, 1},
+	}
+}
+
+func (s *Sphere) AmbientK() Vector {
 	return s.kA
 }
 
-func (s Sphere) SetAmbient(vector *Vector) {
+func (s *Sphere) SetAmbient(vector Vector) {
 	s.kA = vector
 }
 
-func (s Sphere) DiffuseK() *Vector {
+func (s *Sphere) DiffuseK() Vector {
 	return s.kD
 }
 
-func (s Sphere) SetDiffuseK(vector *Vector) {
+func (s *Sphere) SetDiffuseK(vector Vector) {
 	s.kD = vector
 }
 
-func (s Sphere) SpecularK() *Vector {
+func (s *Sphere) SpecularK() Vector {
 	return s.kS
 }
 
-func (s Sphere) SetSpecularK(vector *Vector) {
+func (s *Sphere) SetSpecularK(vector Vector) {
+	fmt.Printf("Hi\n")
 	s.kS = vector
+	fmt.Printf("%s\n", s.kS.String())
 }
 
-func (s Sphere) Intersect(ray *Ray) *Vector {
+func (s *Sphere) Intersect(ray *Ray) *Vector {
 	tP := s.getT(ray)
 	if tP == nil {
 		return nil
@@ -63,13 +79,13 @@ func (s Sphere) Intersect(ray *Ray) *Vector {
 	}
 }
 
-func (s Sphere) GetNormal(intersection *Vector) *Ray {
+func (s *Sphere) GetNormal(intersection *Vector) *Ray {
 	r := MakeRay(s.Center, intersection)
 	r.Origin = intersection
 	return r
 }
 
-func (s Sphere) getT(ray *Ray) *float64 {
+func (s *Sphere) getT(ray *Ray) *float64 {
 	origin := ray.Origin
 	nDir := ray.Direction
 	center := s.Center
