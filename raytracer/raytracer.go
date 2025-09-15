@@ -1,7 +1,6 @@
 package raytracer
 
 import (
-	"fmt"
 	"image"
 	"image/color"
 )
@@ -54,8 +53,8 @@ func (raytracer RayTracer) TraceRay(ray *Ray, depth int) color.RGBA {
 			diffuse := mixDiffuse(light, rayToLight, nearestShape, normal)
 			clr = addColors(clr, diffuse)
 			spec := mixSpecular(
-				rayToLight, ray.InverseWithOrigin(intersection), nearestShape, normal, 8)
-			fmt.Printf("Spec color: %s\n", ColorString(&spec))
+				rayToLight, ray.InverseWithOrigin(intersection), nearestShape, normal, 18)
+			//fmt.Printf("Spec color: %s\n", ColorString(&spec))
 			clr = addColors(clr, spec)
 		}
 	}
@@ -69,8 +68,11 @@ func (raytracer RayTracer) RayTrace(screen *image.RGBA, eye *Vector) {
 	screenDims := screen.Rect.Size()
 	for i := 0; i < screenDims.Y; i++ {
 		for j := 0; j < screenDims.X; j++ {
-			ray = MakeRay(eye, &Vector{float64(j), float64(i), -eye.Z})
-			//fmt.Printf("%s\n", ray.String())
+			ray = MakeRay(eye, &Vector{
+				X: float64(j),
+				Y: float64(i),
+				Z: -eye.Z,
+			})
 			colr = raytracer.TraceRay(ray, 1)
 			screen.SetRGBA(j, i, colr)
 		}

@@ -1,7 +1,6 @@
 package raytracer
 
 import (
-	"fmt"
 	"math"
 )
 
@@ -57,9 +56,7 @@ func (s *Sphere) SpecularK() Vector {
 }
 
 func (s *Sphere) SetSpecularK(vector Vector) {
-	fmt.Printf("Hi\n")
 	s.kS = vector
-	fmt.Printf("%s\n", s.kS.String())
 }
 
 func (s *Sphere) Intersect(ray *Ray) *Vector {
