@@ -31,7 +31,7 @@ func (raytracer RayTracer) GetNearestShape(ray *Ray) (*Shape, *Vector) {
 }
 
 func (raytracer RayTracer) TraceRay(ray *Ray, depth int) color.RGBA {
-	if depth < 0 {
+	if depth > 2 {
 		return raytracer.Background
 	}
 
@@ -39,12 +39,17 @@ func (raytracer RayTracer) TraceRay(ray *Ray, depth int) color.RGBA {
 	if nearestShape == nil {
 		return raytracer.Background
 	}
-	//fmt.Printf("Ray (%f,%f,%f)->(%f,%f,%f) hit shape\n",
-	//	ray.Origin.X, ray.Origin.Y, ray.Origin.Z,
-	//	ray.Direction.X, ray.Direction.Y, ray.Direction.Z)
 
 	clr := mixAmbient(raytracer.Ambient, (*nearestShape).AmbientK())
 	normal := (*nearestShape).GetNormal(intersection)
+
+	reflectRay := ray.Reflect(intersection, normal.Direction)
+	reflectClr := multColor(raytracer.TraceRay(reflectRay, depth+1), .1)
+	clr = addColors(clr, reflectClr)
+
+	refractRay := ray.Refract(intersection, normal.Direction, 1, 1)
+	refractClr := multColor(raytracer.TraceRay(refractRay, depth+1), .1)
+	clr = addColors(clr, refractClr)
 
 	for _, light := range raytracer.Lights {
 		rayToLight := MakeRay(intersection, light.Location)
@@ -53,8 +58,7 @@ func (raytracer RayTracer) TraceRay(ray *Ray, depth int) color.RGBA {
 			diffuse := mixDiffuse(light, rayToLight, nearestShape, normal)
 			clr = addColors(clr, diffuse)
 			spec := mixSpecular(
-				rayToLight, ray.InverseWithOrigin(intersection), nearestShape, normal, 18)
-			//fmt.Printf("Spec color: %s\n", ColorString(&spec))
+				rayToLight, ray.InverseWithOrigin(intersection), nearestShape, normal, 200)
 			clr = addColors(clr, spec)
 		}
 	}

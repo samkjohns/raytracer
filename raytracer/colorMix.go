@@ -23,6 +23,15 @@ func addColors(color1, color2 color.RGBA) color.RGBA {
 	}
 }
 
+func multColor(clr color.RGBA, m float64) color.RGBA {
+	return color.RGBA{
+		R: uint8(rgbBound(float64(clr.R) * m)),
+		G: uint8(rgbBound(float64(clr.G) * m)),
+		B: uint8(rgbBound(float64(clr.B) * m)),
+		A: clr.A,
+	}
+}
+
 func mixAmbient(clr color.RGBA, k Vector) color.RGBA {
 	return color.RGBA{
 		R: uint8(float64(clr.R) * k.X),
@@ -65,27 +74,3 @@ func mixSpecular(
 		A: 255,
 	}
 }
-
-//func ColorTest(rt *RayTracer) {
-//
-//	light := rt.Lights[0]
-//	sphere := rt.Shapes[0]
-//
-//	eye := &Vector{500, 500, 0}
-//	castRay := MakeRay(eye, &Vector{0.0, 0.0, 100.0})
-//	fmt.Printf("Cast ray: %s\n", castRay.String())
-//	nearest, intrs := rt.GetNearestShape(castRay)
-//	if nearest != sphere {
-//		fmt.Printf("what\n")
-//		panic("what\n")
-//	}
-//
-//	fmt.Printf("intersection: %s\n", intrs.String())
-//
-//	toLight := MakeRay(intrs, light.Location)
-//	fmt.Printf("Ray to light: %s\n", toLight.String())
-//	normal := (*sphere).GetNormal(intrs)
-//	fmt.Printf("Normal: %s\n", normal.String())
-//	diff := mixDiffuse(light, toLight, sphere, normal)
-//	fmt.Printf("Diffuse color: %s\n", ColorString(&diff))
-//}
