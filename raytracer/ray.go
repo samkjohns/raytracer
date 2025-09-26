@@ -19,6 +19,14 @@ func MakeRay(origin *Vector, end *Vector) *Ray {
 	}
 }
 
+func CastRay(origin *Vector, dir *Vector) *Ray {
+	return &Ray{
+		Origin:    origin,
+		Direction: dir,
+		End:       origin.Plus(dir),
+	}
+}
+
 func (ray Ray) Inverse() *Ray {
 	return MakeRay(ray.End, ray.Origin)
 }
@@ -27,6 +35,10 @@ func (ray Ray) InverseWithOrigin(newOrigin *Vector) *Ray {
 	r := MakeRay(ray.End, ray.Origin)
 	r.Origin = newOrigin
 	return r
+}
+
+func (ray Ray) GoDistance(distance float64) *Vector {
+	return ray.Origin.Plus(ray.Direction.Multiply(distance))
 }
 
 func (ray Ray) Reflect(pt, normal *Vector) *Ray {
@@ -49,7 +61,7 @@ func (ray Ray) Refract(pt, normal *Vector, etaT, etaI float64) *Ray {
 
 	nTerm := normal.Multiply(eta*cosi - math.Sqrt(k))
 	refrV := pt.Multiply(eta).Plus(nTerm)
-	return MakeRay(pt, refrV)
+	return CastRay(pt, refrV)
 }
 
 func (ray Ray) String() string {

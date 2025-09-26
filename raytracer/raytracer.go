@@ -1,8 +1,10 @@
 package raytracer
 
 import (
+	//"fmt"
 	"image"
 	"image/color"
+	//"strings"
 )
 
 type RayTracer struct {
@@ -31,7 +33,7 @@ func (raytracer RayTracer) GetNearestShape(ray *Ray) (*Shape, *Vector) {
 }
 
 func (raytracer RayTracer) TraceRay(ray *Ray, depth int) color.RGBA {
-	if depth > 2 {
+	if depth > 3 {
 		return raytracer.Background
 	}
 
@@ -43,19 +45,34 @@ func (raytracer RayTracer) TraceRay(ray *Ray, depth int) color.RGBA {
 	clr := mixAmbient(raytracer.Ambient, (*nearestShape).AmbientK())
 	normal := (*nearestShape).GetNormal(intersection)
 
+	//fmt.Printf("%s\n", (*nearestShape).String())
+	debug := false
+	//if strings.Contains((*nearestShape).String(), "Sphere") {
+	//	debug = true
+	//}
+	//fmt.Printf("%b\n", debug)
+
 	reflectRay := ray.Reflect(intersection, normal.Direction)
-	reflectClr := multColor(raytracer.TraceRay(reflectRay, depth+1), .1)
+	reflectClr := multColor(
+		raytracer.TraceRay(reflectRay, depth+1),
+		(*nearestShape).GetReflectiveness())
 	clr = addColors(clr, reflectClr)
 
-	refractRay := ray.Refract(intersection, normal.Direction, 1, 1)
-	refractClr := multColor(raytracer.TraceRay(refractRay, depth+1), .1)
+	refractRay := ray.Refract(
+		intersection,
+		normal.Direction,
+		(*nearestShape).GetEtaT(),
+		(*nearestShape).GetEtaI())
+	refractClr := multColor(
+		raytracer.TraceRay(refractRay, depth+1),
+		(*nearestShape).GetRefractiveness())
 	clr = addColors(clr, refractClr)
 
 	for _, light := range raytracer.Lights {
 		rayToLight := MakeRay(intersection, light.Location)
 		nearestObjFromLight, intLight := raytracer.GetNearestShape(rayToLight)
-		if nearestObjFromLight == nil || intLight.Equals(intersection) {
-			diffuse := mixDiffuse(light, rayToLight, nearestShape, normal)
+		if nearestObjFromLight == nil || intLight.FuzzyEquals(intersection) {
+			diffuse := mixDiffuse(light, rayToLight, nearestShape, normal, debug)
 			clr = addColors(clr, diffuse)
 			spec := mixSpecular(
 				rayToLight, ray.InverseWithOrigin(intersection), nearestShape, normal, 200)

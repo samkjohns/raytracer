@@ -41,10 +41,21 @@ func mixAmbient(clr color.RGBA, k Vector) color.RGBA {
 	}
 }
 
-func mixDiffuse(light *Light, rayToLight *Ray, shape *Shape, normal *Ray) color.RGBA {
-	intensity := rayToLight.Direction.Dot(normal.Direction)
+func mixDiffuse(light *Light, rayToLight *Ray, shape *Shape, normal *Ray, debug bool) color.RGBA {
+	intensity := math.Abs(rayToLight.Direction.Dot(normal.Direction))
 	ip := light.Color
 	kD := (*shape).DiffuseK()
+
+	//fmt.Printf("{\"shape\": \"%s\", \"ray to light\": \"%s\", \"normal\": \"%s\", intensity: %f, \"ip\": \"%d, %d, %d\", \"kD\": \"%s\"}\n",
+	//	(*shape).String(),
+	//	rayToLight.Direction.String(),
+	//	normal.Direction.String(),
+	//	intensity,
+	//	ip.R, ip.G, ip.B,
+	//	kD.String())
+	//if debug {
+	//	fmt.Printf("mixDiffuse: %b\n", debug)
+	//}
 	return color.RGBA{
 		R: uint8(rgbBound(float64(ip.R) * kD.X * intensity)),
 		G: uint8(rgbBound(float64(ip.G) * kD.Y * intensity)),
@@ -73,4 +84,26 @@ func mixSpecular(
 		B: uint8(rgbBound(spec * kS.Z)),
 		A: 255,
 	}
+}
+
+func DebugColor(tri1, tri2 Shape) {
+	lightLoc := &Vector{X: 1, Y: 0, Z: -500}
+	light := &Light{
+		Color:    color.RGBA{R: 100, G: 100, B: 100, A: 255},
+		Location: lightLoc,
+	}
+
+	intr := &Vector{250, 750, 2000}
+	mixDiffuse(
+		light,
+		MakeRay(intr, lightLoc),
+		&tri1,
+		tri1.GetNormal(intr), true)
+
+	intr = &Vector{750, 250, 2000}
+	mixDiffuse(
+		light,
+		MakeRay(intr, lightLoc),
+		&tri2,
+		tri2.GetNormal(intr), true)
 }
